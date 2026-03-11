@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O'qituvchi Paneli - Avazbekedu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="nav-brand">
+            <div class="logo-icon">🎓</div>
+            <span class="logo-text">Avazbekedu</span>
+        </a>
+        <div id="navActions" class="nav-actions"></div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="sidebar">
+            <div style="margin-bottom:1.5rem;padding:0 14px">
+                <div id="userCard"
+                    style="display:flex;align-items:center;gap:10px;padding:14px;background:rgba(108,92,231,0.08);border-radius:12px">
+                </div>
+            </div>
+            <div class="sidebar-section-title">O'qituvchi paneli</div>
+            <ul class="sidebar-nav">
+                <li><a href="#" class="active" onclick="showTab('overview',this)">📊 Umumiy</a></li>
+                <li><a href="#" onclick="showTab('courses',this)">📚 Mening Kurslarim</a></li>
+                <li><a href="#" onclick="showTab('students',this)">👥 Talabalar</a></li>
+                <li><a href="#" onclick="showTab('create',this)">➕ Kurs Yaratish</a></li>
+            </ul>
+            <div class="sidebar-section-title">Boshqa</div>
+            <ul class="sidebar-nav">
+                <li><a href="index.html">🏠 Bosh sahifa</a></li>
+                <li><a href="#" onclick="Auth.logout()">🚪 Chiqish</a></li>
+            </ul>
+        </aside>
+        <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+
+        <main class="dashboard-main">
+            <!-- OVERVIEW -->
+            <div id="tab-overview">
+                <div class="dashboard-header">
+                    <h1 id="welcomeTitle">O'qituvchi Paneli 👨‍🏫</h1>
+                    <p style="color:var(--text-secondary)">Kurslaringiz va talabalaringizni boshqaring</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">📚</div>
+                        <div>
+                            <div class="stat-value" id="statCourses">0</div>
+                            <div class="stat-label">Jami kurslar</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">👥</div>
+                        <div>
+                            <div class="stat-value" id="statStudents">0</div>
+                            <div class="stat-label">Jami talabalar</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">📖</div>
+                        <div>
+                            <div class="stat-value" id="statLessons">0</div>
+                            <div class="stat-label">Jami darslar</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">⭐</div>
+                        <div>
+                            <div class="stat-value" id="statRating">0</div>
+                            <div class="stat-label">O'rtacha reyting</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📚 Mening Kurslarim (Qisqacha)</h3><button class="btn btn-primary btn-sm"
+                            onclick="showTab('create',null)">+ Yangi kurs</button>
+                    </div>
+                    <div class="card-body" id="overviewCourses"></div>
+                </div>
+            </div>
+
+            <!-- MY COURSES TAB -->
+            <div id="tab-courses" class="hidden">
+                <div class="dashboard-header">
+                    <h1>📚 Mening Kurslarim</h1>
+                </div>
+                <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+                    <button class="btn btn-primary" onclick="showTab('create',null)">+ Yangi Kurs Yaratish</button>
+                </div>
+                <div id="myCoursesList"></div>
+            </div>
+
+            <!-- STUDENTS TAB -->
+            <div id="tab-students" class="hidden">
+                <div class="dashboard-header">
+                    <h1>👥 Talabalar</h1>
+                    <p style="color:var(--text-secondary)">Kurslaringizga yozilgan talabalar</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Barcha Talabalar</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Talaba</th>
+                                    <th>Kurs</th>
+                                    <th>Yozilgan sana</th>
+                                    <th>Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CREATE COURSE TAB -->
+            <div id="tab-create" class="hidden">
+                <div class="dashboard-header">
+                    <h1 id="createCourseTitle">➕ Yangi Kurs Yaratish</h1>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Kurs Ma'lumotlari</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label class="form-label">Kurs Nomi *</label>
+                                <input type="text" id="courseTitle" class="form-control"
+                                    placeholder="Masalan: Python dasturlash">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Tavsif *</label>
+                                <textarea id="courseDesc" class="form-control" rows="4"
+                                    placeholder="Kurs haqida batafsil..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Kategoriya *</label>
+                                <select id="courseCat" class="form-control">
+                                    <option value="">Tanlang...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Daraja</label>
+                                <select id="courseLevel" class="form-control">
+                                    <option>Boshlang'ich</option>
+                                    <option>O'rta</option>
+                                    <option>Ilg'or</option>
+                                    <option>Barcha</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Davomiylik</label>
+                                <input type="text" id="courseDuration" class="form-control"
+                                    placeholder="Masalan: 20 soat">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Kurs Belgisi (emoji)</label>
+                                <input type="text" id="courseThumbnail" class="form-control" placeholder="🐍">
+                            </div>
+                            <input type="hidden" id="editCourseId">
+                            <button class="btn btn-primary" style="width:100%" onclick="saveCourse()">💾 Kursni
+                                Saqlash</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Dars Qo'shish</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label class="form-label">Kurs tanlash *</label>
+                                <select id="lessonCourseId" class="form-control">
+                                    <option value="">Avval kurs tanlang...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Dars Nomi *</label>
+                                <input type="text" id="lessonTitle" class="form-control" placeholder="Dars nomi...">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Tavsif</label>
+                                <textarea id="lessonDesc" class="form-control" rows="3"
+                                    placeholder="Dars haqida..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Video URL (YouTube embed)</label>
+                                <input type="text" id="lessonVideo" class="form-control"
+                                    placeholder="https://www.youtube.com/embed/...">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Davomiylik</label>
+                                <input type="text" id="lessonDuration" class="form-control" placeholder="20 min">
+                            </div>
+                            <button class="btn btn-outline" style="width:100%" onclick="addLesson()">➕ Dars
+                                Qo'shish</button>
+                            <div id="lessonsList" style="margin-top:1rem"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Course Modal -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>✏️ Kursni tahrirlash</h3><button class="modal-close" onclick="closeModal('editModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group"><label class="form-label">Kurs nomi</label><input type="text" id="editTitle"
+                        class="form-control"></div>
+                <div class="form-group"><label class="form-label">Tavsif</label><textarea id="editDesc"
+                        class="form-control" rows="3"></textarea></div>
+                <div class="form-group"><label class="form-label">Daraja</label>
+                    <select id="editLevel" class="form-control">
+                        <option>Boshlang'ich</option>
+                        <option>O'rta</option>
+                        <option>Ilg'or</option>
+                        <option>Barcha</option>
+                    </select>
+                </div>
+                <div class="form-group"><label class="form-label">Davomiylik</label><input type="text" id="editDuration"
+                        class="form-control"></div>
+                <input type="hidden" id="editId">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('editModal')">Bekor qilish</button>
+                <button class="btn btn-primary" onclick="saveEdit()">Saqlash</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        let currentUser;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            currentUser = Auth.requireAuth('teacher');
+            if (!currentUser) return;
+            document.getElementById('welcomeTitle').textContent = `Salom, ${currentUser.name}! 👨‍🏫`;
+            document.getElementById('userCard').innerHTML = `
+        <div class="teacher-avatar" style="width:40px;height:40px;flex-shrink:0">${currentUser.avatar}</div>
+        <div><div style="font-weight:600;font-size:0.875rem">${currentUser.name}</div>
+        <div style="color:var(--primary);font-size:0.75rem">O'qituvchi</div></div>`;
+
+            // Load categories for select
+            const cats = DB.get('categories') || [];
+            const catSel = document.getElementById('courseCat');
+            cats.forEach(c => catSel.innerHTML += `<option value="${c.id}">${c.name}</option>`);
+
+            loadDashboard();
+        });
+
+        function loadDashboard() {
+            const myCourses = getCoursesByTeacher(currentUser.id);
+            let totalStudents = 0, totalLessons = 0, totalRating = 0;
+
+            myCourses.forEach(c => {
+                totalStudents += getEnrollmentsByCourse(c.id).length;
+                totalLessons += getLessonsByCourse(c.id).length;
+                totalRating += c.rating || 0;
+            });
+
+            document.getElementById('statCourses').textContent = myCourses.length;
+            document.getElementById('statStudents').textContent = totalStudents;
+            document.getElementById('statLessons').textContent = totalLessons;
+            document.getElementById('statRating').textContent = myCourses.length ? (totalRating / myCourses.length).toFixed(1) : '0';
+
+            // Overview courses
+            document.getElementById('overviewCourses').innerHTML = myCourses.map(c => `
+        <div style="display:flex;align-items:center;gap:1rem;padding:12px;border-bottom:1px solid var(--border)">
+          <div style="font-size:2rem">${c.thumbnail}</div>
+          <div style="flex:1"><h4 style="font-size:0.9rem">${c.title}</h4>
+          <p style="font-size:0.8rem;color:var(--text-muted)">${getEnrollmentsByCourse(c.id).length} talaba • ${getLessonsByCourse(c.id).length} dars</p></div>
+          <span class="badge badge-primary">⭐ ${c.rating}</span>
+        </div>`).join('') || '<p style="color:var(--text-muted)">Hali kurs yaratilmagan</p>';
+
+            // My courses list
+            document.getElementById('myCoursesList').innerHTML = myCourses.map(c => {
+                const enrollments = getEnrollmentsByCourse(c.id);
+                const lessons = getLessonsByCourse(c.id);
+                return `
+          <div class="card" style="margin-bottom:1rem">
+            <div class="card-body">
+              <div style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap">
+                <div style="font-size:3rem">${c.thumbnail}</div>
+                <div style="flex:1">
+                  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+                    <div><h3>${c.title}</h3><p style="color:var(--text-secondary);font-size:0.85rem;margin-top:0.25rem">${c.description.slice(0, 100)}...</p></div>
+                    <div style="display:flex;gap:0.5rem">
+                      <button class="btn btn-ghost btn-sm" onclick="editCourse(${c.id})">✏️ Tahrirlash</button>
+                      <button class="btn btn-sm" style="background:rgba(225,112,85,0.1);color:var(--danger);border:1px solid rgba(225,112,85,0.3)" onclick="deleteCourse(${c.id})">🗑 O'chirish</button>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:1.5rem;font-size:0.8rem;color:var(--text-muted);margin-top:0.75rem;flex-wrap:wrap">
+                    <span>👥 ${enrollments.length} talaba</span>
+                    <span>📚 ${lessons.length} dars</span>
+                    <span>⭐ ${c.rating}</span>
+                    <span>📊 ${c.level || 'Boshlang\'ich'}</span>
+                    <span>⏱ ${c.duration || '20 soat'}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+            }).join('') || `<div style="text-align:center;padding:3rem;color:var(--text-muted)"><div style="font-size:4rem;margin-bottom:1rem">📚</div><h3>Hali kurs yaratilmagan</h3><button class="btn btn-primary" style="margin-top:1rem" onclick="showTab('create',null)">+ Kurs Yaratish</button></div>`;
+
+            // Students table
+            const tbody = document.getElementById('studentsTable');
+            let rows = '';
+            myCourses.forEach(c => {
+                const enrollments = getEnrollmentsByCourse(c.id);
+                enrollments.forEach(e => {
+                    const student = getUserById(e.userId);
+                    rows += `<tr>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="teacher-avatar">${student?.avatar || '?'}</div>${student?.name || 'Noma\'lum'}</div></td>
+            <td>${c.title}</td><td>${e.enrolledAt}</td>
+            <td><div class="progress-bar-wrap" style="min-width:100px"><div class="progress-bar-fill" style="width:${e.progress}%"></div></div><span style="font-size:0.8rem">${e.progress}%</span></td>
+          </tr>`;
+                });
+            });
+            tbody.innerHTML = rows || '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:2rem">Hali talaba yo\'q</td></tr>';
+
+            // Load courses in lesson select
+            const lcs = document.getElementById('lessonCourseId');
+            lcs.innerHTML = '<option value="">Kurs tanlang...</option>';
+            myCourses.forEach(c => lcs.innerHTML += `<option value="${c.id}">${c.title}</option>`);
+            lcs.addEventListener('change', loadLessonsForCourse);
+        }
+
+        function loadLessonsForCourse() {
+            const courseId = parseInt(document.getElementById('lessonCourseId').value);
+            if (!courseId) { document.getElementById('lessonsList').innerHTML = ''; return; }
+            const lessons = getLessonsByCourse(courseId);
+            document.getElementById('lessonsList').innerHTML = `<h4 style="margin-bottom:0.5rem;font-size:0.875rem">${lessons.length} ta dars:</h4>` +
+                lessons.map((l, i) => `
+          <div style="display:flex;align-items:center;gap:8px;padding:8px;background:var(--bg);border-radius:8px;margin-bottom:6px">
+            <span style="width:22px;height:22px;background:var(--primary);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;flex-shrink:0">${i + 1}</span>
+            <span style="font-size:0.85rem;flex:1">${l.title}</span>
+            <button onclick="deleteLesson(${l.id})" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:0.8rem">🗑</button>
+          </div>`).join('') || '<p style="color:var(--text-muted);font-size:0.85rem">Hali dars yo\'q</p>';
+        }
+
+        function saveCourse() {
+            const title = document.getElementById('courseTitle').value.trim();
+            const desc = document.getElementById('courseDesc').value.trim();
+            const catId = parseInt(document.getElementById('courseCat').value);
+            const level = document.getElementById('courseLevel').value;
+            const duration = document.getElementById('courseDuration').value.trim() || '20 soat';
+            const thumbnail = document.getElementById('courseThumbnail').value.trim() || '📚';
+            if (!title || !desc || !catId) { showToast("Barcha majburiy maydonlarni to'ldiring", 'error'); return; }
+            const courses = DB.get('courses') || [];
+            const id = Math.max(...courses.map(c => c.id), 0) + 1;
+            courses.push({ id, title, description: desc, categoryId: catId, teacherId: currentUser.id, thumbnail, level, duration, createdAt: new Date().toISOString().split('T')[0], students: 0, rating: 4.5 });
+            DB.set('courses', courses);
+            showToast('Kurs muvaffaqiyatli yaratildi! 🎉', 'success');
+            ['courseTitle', 'courseDesc', 'courseDuration', 'courseThumbnail'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('courseCat').value = '';
+            loadDashboard();
+        }
+
+        function addLesson() {
+            const courseId = parseInt(document.getElementById('lessonCourseId').value);
+            const title = document.getElementById('lessonTitle').value.trim();
+            const desc = document.getElementById('lessonDesc').value.trim();
+            const video = document.getElementById('lessonVideo').value.trim();
+            const duration = document.getElementById('lessonDuration').value.trim() || '20 min';
+            if (!courseId || !title) { showToast("Kurs va dars nomini kiriting", 'error'); return; }
+            const lessons = DB.get('lessons') || [];
+            const courseL = getLessonsByCourse(courseId);
+            const id = Math.max(...lessons.map(l => l.id), 0) + 1;
+            lessons.push({ id, courseId, title, description: desc, videoUrl: video, order: courseL.length + 1, duration });
+            DB.set('lessons', lessons);
+            showToast('Dars qo\'shildi! ✅', 'success');
+            ['lessonTitle', 'lessonDesc', 'lessonVideo', 'lessonDuration'].forEach(id => document.getElementById(id).value = '');
+            loadLessonsForCourse();
+        }
+
+        function editCourse(id) {
+            const course = getCourseById(id);
+            document.getElementById('editId').value = id;
+            document.getElementById('editTitle').value = course.title;
+            document.getElementById('editDesc').value = course.description;
+            document.getElementById('editLevel').value = course.level || 'Boshlang\'ich';
+            document.getElementById('editDuration').value = course.duration || '20 soat';
+            openModal('editModal');
+        }
+
+        function saveEdit() {
+            const id = parseInt(document.getElementById('editId').value);
+            const courses = DB.get('courses') || [];
+            const idx = courses.findIndex(c => c.id === id);
+            if (idx === -1) return;
+            courses[idx].title = document.getElementById('editTitle').value;
+            courses[idx].description = document.getElementById('editDesc').value;
+            courses[idx].level = document.getElementById('editLevel').value;
+            courses[idx].duration = document.getElementById('editDuration').value;
+            DB.set('courses', courses);
+            closeModal('editModal');
+            showToast('Kurs yangilandi ✅', 'success');
+            loadDashboard();
+        }
+
+        function deleteCourse(id) {
+            if (!confirm("Bu kursni o'chirishni tasdiqlaysizmi?")) return;
+            let courses = DB.get('courses') || [];
+            courses = courses.filter(c => c.id !== id);
+            DB.set('courses', courses);
+            let lessons = DB.get('lessons') || [];
+            lessons = lessons.filter(l => l.courseId !== id);
+            DB.set('lessons', lessons);
+            let enrollments = DB.get('enrollments') || [];
+            enrollments = enrollments.filter(e => e.courseId !== id);
+            DB.set('enrollments', enrollments);
+            showToast("Kurs o'chirildi", 'info');
+            loadDashboard();
+        }
+
+        function deleteLesson(id) {
+            if (!confirm("Bu darsni o'chirishni tasdiqlaysizmi?")) return;
+            let lessons = DB.get('lessons') || [];
+            lessons = lessons.filter(l => l.id !== id);
+            DB.set('lessons', lessons);
+            showToast("Dars o'chirildi", 'info');
+            loadLessonsForCourse();
+        }
+
+        function showTab(name, link) {
+            document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + name).classList.remove('hidden');
+            document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+            if (link) link.classList.add('active');
+        }
+    </script>
+</body>
+
+</html>

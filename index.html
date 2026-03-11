@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Avazbekedu - Zamonaviy Ta'lim Platformasi</title>
+  <meta name="description" content="MUALLIM SONIY - O'qituvchilar va o'quvchilar uchun zamonaviy online ta'lim platformasi">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <div class="logo-icon">🎓</div>
+      <span class="logo-text">Avazbekedu</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Bosh sahifa</a></li>
+      <li><a href="courses.html">Kurslar</a></li>
+      <li><a href="#features">Imkoniyatlar</a></li>
+      <li><a href="#testimonials">Sharhlar</a></li>
+    </ul>
+    <div id="navActions" class="nav-actions"></div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </nav>
+
+  <!-- MOBILE NAV -->
+  <div class="mobile-nav" id="mobileNav">
+    <ul>
+      <li><a href="index.html">🏠 Bosh sahifa</a></li>
+      <li><a href="courses.html">📚 Kurslar</a></li>
+      <li><a href="login.html">🔑 Kirish</a></li>
+      <li><a href="register.html">✨ Ro'yxatdan o'tish</a></li>
+    </ul>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-badge">🚀 O'zbekistonning #1 Ta'lim Platformasi</div>
+        <h1>Bilim — <span>Kuch</span>. Kelajagingizni Bugun Boshlang!</h1>
+        <p>Professional o'qituvchilardan online kurslar orqali yangi ko'nikmalar ortiring. O'zingizga qulay vaqtda, istalgan joydan o'qing.</p>
+        <div class="hero-actions">
+          <a href="courses.html" class="btn btn-primary btn-lg">📚 Kurslarni Ko'rish</a>
+          <a href="register.html" class="btn btn-lg" style="background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.3)">✨ Bepul Boshlash</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="number" id="statStudents">0+</div><div class="label">Talabalar</div></div>
+          <div class="hero-stat"><div class="number" id="statCourses">0+</div><div class="label">Kurslar</div></div>
+          <div class="hero-stat"><div class="number" id="statTeachers">0+</div><div class="label">O'qituvchilar</div></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card">
+          <div class="hero-card-header">
+            <div class="course-thumb">🐍</div>
+            <div>
+              <h3>Python dasturlash</h3>
+              <p>Avazbek Normuhammadov</p>
+            </div>
+          </div>
+          <p style="color:rgba(255,255,255,0.6);font-size:0.85rem;margin-bottom:0.5rem">Bir haftalik progress</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:72%"></div></div>
+          <p style="color:rgba(255,255,255,0.5);font-size:0.8rem">72% bajarildi</p>
+          <div style="display:flex;gap:0.5rem;margin-top:1rem">
+            <div style="flex:1;background:rgba(255,255,255,0.05);border-radius:10px;padding:10px;text-align:center">
+              <div style="color:white;font-weight:700;font-size:1.1rem">12</div>
+              <div style="color:rgba(255,255,255,0.5);font-size:0.7rem">Darslar</div>
+            </div>
+            <div style="flex:1;background:rgba(255,255,255,0.05);border-radius:10px;padding:10px;text-align:center">
+              <div style="color:#00b894;font-weight:700;font-size:1.1rem">4.8⭐</div>
+              <div style="color:rgba(255,255,255,0.5);font-size:0.7rem">Reyting</div>
+            </div>
+            <div style="flex:1;background:rgba(255,255,255,0.05);border-radius:10px;padding:10px;text-align:center">
+              <div style="color:#a29bfe;font-weight:700;font-size:1.1rem">342</div>
+              <div style="color:rgba(255,255,255,0.5);font-size:0.7rem">Talaba</div>
+            </div>
+          </div>
+        </div>
+        <div class="floating-badge badge-1">🏆 <span>Eng yaxshi platforma</span></div>
+        <div class="floating-badge badge-2">📜 <span>Sertifikat beriladi</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED COURSES -->
+  <section class="section" id="featured">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Mashhur Kurslar</div>
+        <h2 class="section-title">Eng <span class="text-gradient">Ko'p Tanlangan</span> Kurslar</h2>
+        <p class="section-subtitle">Professional o'qituvchilar tomonidan tayyorlangan sifatli kurslardan foydalaning</p>
+      </div>
+      <div class="courses-grid" id="featuredCourses"></div>
+      <div style="text-align:center;margin-top:2.5rem">
+        <a href="courses.html" class="btn btn-outline btn-lg">Barcha Kurslarni Ko'rish →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features" style="background:var(--bg-card)">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Nima uchun biz?</div>
+        <h2 class="section-title">Platformamizning <span class="text-gradient">Afzalliklari</span></h2>
+        <p class="section-subtitle">Avazbekedu ni boshqa platformalardan ajratib turadigan xususiyatlar</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🎥</div>
+          <h3>HD Video Darslar</h3>
+          <p>Yuqori sifatli video darslar orqali qulay va samarali ta'lim oling</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📱</div>
+          <h3>Istalgan Qurilmadan</h3>
+          <p>Mobil, planshet yoki kompyuterdan bemalol foydalaning</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Progress Kuzatuvi</h3>
+          <p>O'zingizning rivojlanish jarayonini kuzatib boring</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏆</div>
+          <h3>Sertifikat</h3>
+          <p>Kursni muvaffaqiyatli tugatganingizda sertifikat oling</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">👨‍🏫</div>
+          <h3>Expert O'qituvchilar</h3>
+          <p>O'z sohasida tajribali mutaxassislardan dars oling</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💬</div>
+          <h3>Jamiyat</h3>
+          <p>Minglab o'quvchilar bilan bog'laning va tajriba alishating</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Tez O'rganish</h3>
+          <p>Tizimli va strukturalangan kurslar bilan tez maqsadga erishing</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌙</div>
+          <h3>Qoʻngʻir/Yorqin Rejim</h3>
+          <p>Ko'zingizga qulay bo'lgan rejimni tanlang</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Kategoriyalar</div>
+        <h2 class="section-title">Qaysi <span class="text-gradient">Soha</span> Sizni Qiziqtiradi?</h2>
+      </div>
+      <div id="categoriesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem"></div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section" id="testimonials" style="background:var(--bg-card)">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Muvaffaqiyat Hikoyalari</div>
+        <h2 class="section-title">O'quvchilarimiz <span class="text-gradient">Nima Deydi?</span></h2>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="testimonial-stars">⭐⭐⭐⭐⭐</div>
+          <p class="testimonial-text">Avazbekedu da Python kursini tugatdim. Endi professional dasturchi sifatida ishlamoqdaman. Kurs juda tarzlangan va tushunarli!"</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">D</div>
+            <div><div class="author-name">Dilnoza Rashidova</div><div class="author-role">Python Developer</div></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-stars">⭐⭐⭐⭐⭐</div>
+          <p class="testimonial-text">"Web dizayn kursidan keyin o'z freelance kareramni boshladim. O'qituvchilar juda professional va sabr-bardoshli."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">B</div>
+            <div><div class="author-name">Bobur Toshmatov</div><div class="author-role">UI/UX Designer</div></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-stars">⭐⭐⭐⭐⭐</div>
+          <p class="testimonial-text">"Ingliz tili kursini tugatganimdan so'ng xalqaro kompaniyada ish topdim. Platforma juda qulay va sifatli!"</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">M</div>
+            <div><div class="author-name">Malika Umarova</div><div class="author-role">International Manager</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <h2>Bugun Boshlashga Tayyormisiz?</h2>
+      <p>Minglab o'quvchilar bilan qo'shiling va kelajagingizni quring</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <a href="register.html" class="btn btn-primary btn-lg">✨ Bepul Ro'yxatdan O'tish</a>
+        <a href="courses.html" class="btn btn-lg" style="background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.3)">📚 Kurslarni Ko'rish</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="nav-brand">
+            <div class="logo-icon">🎓</div>
+            <span class="logo-text">MUALLIM SONIY</span>
+          </a>
+          <p>O'zbekiston talabalariga sifatli va zamonaviy online ta'lim beruvchi platforma. Kelajagingizni bugunoq quring!</p>
+        </div>
+        <div class="footer-section">
+          <h4>Platforma</h4>
+          <ul>
+            <li><a href="courses.html">Kurslar</a></li>
+            <li><a href="register.html">Ro'yxatdan o'tish</a></li>
+            <li><a href="login.html">Kirish</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Hisoblar</h4>
+          <ul>
+            <li><a href="student-dashboard.html">Talaba paneli</a></li>
+            <li><a href="teacher-dashboard.html">O'qituvchi paneli</a></li>
+            <li><a href="admin-dashboard.html">Admin paneli</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Aloqa</h4>
+          <ul>
+            <li><a href="#">📧 info@muallim.uz</a></li>
+            <li><a href="#">📱 +998 90 123 45 67</a></li>
+            <li><a href="#">📍 Toshkent, O'zbekiston</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 MUALLIM SONIY. Barcha huquqlar himoyalangan.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    // Load featured courses
+    document.addEventListener('DOMContentLoaded', () => {
+      const courses = DB.get('courses') || [];
+      const featured = courses.slice(0, 6);
+      document.getElementById('featuredCourses').innerHTML = featured.map(c => renderCourseCard(c)).join('');
+
+      // Animate stats
+      const users = DB.get('users') || [];
+      const enrollments = DB.get('enrollments') || [];
+      const teachers = users.filter(u => u.role === 'teacher').length;
+      animateCount('statStudents', enrollments.length + 1200, '+');
+      animateCount('statCourses', courses.length, '+');
+      animateCount('statTeachers', teachers, '+');
+
+      // Categories
+      const cats = DB.get('categories') || [];
+      document.getElementById('categoriesGrid').innerHTML = cats.map(c => `
+        <div onclick="window.location='courses.html?cat=${c.id}'" style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;text-align:center;cursor:pointer;transition:var(--transition)" onmouseover="this.style.borderColor='var(--primary)';this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+          <div style="font-size:2.5rem;margin-bottom:0.75rem">${c.icon}</div>
+          <h4 style="font-size:0.9rem;font-weight:700">${c.name}</h4>
+        </div>`).join('');
+    });
+
+    function animateCount(id, target, suffix='') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      let start = 0; const dur = 2000; const step = target / (dur / 16);
+      const timer = setInterval(() => {
+        start = Math.min(start + step, target);
+        el.textContent = Math.floor(start) + suffix;
+        if (start >= target) clearInterval(timer);
+      }, 16);
+    }
+  </script>
+</body>
+</html>

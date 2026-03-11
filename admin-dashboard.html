@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Paneli - Avazbekedu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="nav-brand">
+            <div class="logo-icon">🎓</div>
+            <span class="logo-text">Avazbekedu</span>
+        </a>
+        <div id="navActions" class="nav-actions"></div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="sidebar">
+            <div style="margin-bottom:1.5rem;padding:0 14px">
+                <div
+                    style="display:flex;align-items:center;gap:10px;padding:14px;background:rgba(108,92,231,0.08);border-radius:12px">
+                    <div class="teacher-avatar" style="width:40px;height:40px;flex-shrink:0">A</div>
+                    <div>
+                        <div style="font-weight:600;font-size:0.875rem">Admin</div>
+                        <div style="color:var(--danger);font-size:0.75rem">Administrator</div>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar-section-title">Admin Paneli</div>
+            <ul class="sidebar-nav">
+                <li><a href="#" class="active" onclick="showTab('overview',this)">📊 Umumiy</a></li>
+                <li><a href="#" onclick="showTab('courses',this)">📚 Kurslar</a></li>
+                <li><a href="#" onclick="showTab('users',this)">👥 Foydalanuvchilar</a></li>
+                <li><a href="#" onclick="showTab('categories',this)">🏷 Kategoriyalar</a></li>
+                <li><a href="#" onclick="showTab('enrollments',this)">📋 Yozilishlar</a></li>
+            </ul>
+            <div class="sidebar-section-title">Boshqa</div>
+            <ul class="sidebar-nav">
+                <li><a href="index.html">🏠 Bosh sahifa</a></li>
+                <li><a href="#" onclick="Auth.logout()">🚪 Chiqish</a></li>
+            </ul>
+        </aside>
+        <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+
+        <main class="dashboard-main">
+            <!-- OVERVIEW -->
+            <div id="tab-overview">
+                <div class="dashboard-header">
+                    <h1>🛡 Admin Paneli</h1>
+                    <p style="color:var(--text-secondary)">Platformaning to'liq nazorati</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">👥</div>
+                        <div>
+                            <div class="stat-value" id="statUsers">0</div>
+                            <div class="stat-label">Jami foydalanuvchilar</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">📚</div>
+                        <div>
+                            <div class="stat-value" id="statCourses">0</div>
+                            <div class="stat-label">Jami kurslar</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">👨‍🏫</div>
+                        <div>
+                            <div class="stat-value" id="statTeachers">0</div>
+                            <div class="stat-label">O'qituvchilar</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">📋</div>
+                        <div>
+                            <div class="stat-value" id="statEnrollments">0</div>
+                            <div class="stat-label">Yozilishlar</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🔥 Eng mashhur kurslar</h3>
+                        </div>
+                        <div class="card-body" id="topCourses"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🆕 Yangi foydalanuvchilar</h3>
+                        </div>
+                        <div class="card-body" id="recentUsers"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COURSES TAB -->
+            <div id="tab-courses" class="hidden">
+                <div class="dashboard-header">
+                    <h1>📚 Barcha Kurslar Boshqaruvi</h1>
+                </div>
+                <div
+                    style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:1rem">
+                    <input type="text" class="form-control" style="max-width:300px" placeholder="Kurs qidirish..."
+                        oninput="filterTable('courses',this.value)">
+                    <span id="coursesCount" style="color:var(--text-muted);font-size:0.875rem"></span>
+                </div>
+                <div class="card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Kurs</th>
+                                    <th>O'qituvchi</th>
+                                    <th>Kategoriya</th>
+                                    <th>Talabalar</th>
+                                    <th>Darslar</th>
+                                    <th>Reyting</th>
+                                    <th>Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coursesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- USERS TAB -->
+            <div id="tab-users" class="hidden">
+                <div class="dashboard-header">
+                    <h1>👥 Foydalanuvchilar Boshqaruvi</h1>
+                </div>
+                <div
+                    style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:1rem">
+                    <input type="text" class="form-control" style="max-width:300px"
+                        placeholder="Foydalanuvchi qidirish..." oninput="filterTable('users',this.value)">
+                    <div style="display:flex;gap:0.5rem">
+                        <button class="filter-btn active" onclick="filterUsers('all',this)">Barchasi</button>
+                        <button class="filter-btn" onclick="filterUsers('student',this)">Talabalar</button>
+                        <button class="filter-btn" onclick="filterUsers('teacher',this)">O'qituvchilar</button>
+                        <button class="filter-btn" onclick="filterUsers('admin',this)">Adminlar</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Foydalanuvchi</th>
+                                    <th>Email</th>
+                                    <th>Rol</th>
+                                    <th>Ro'yxat sanasi</th>
+                                    <th>Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CATEGORIES TAB -->
+            <div id="tab-categories" class="hidden">
+                <div class="dashboard-header">
+                    <h1>🏷 Kategoriyalar Boshqaruvi</h1>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Kategoriya Qo'shish</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group"><label class="form-label">Nomi *</label><input type="text"
+                                    id="catName" class="form-control" placeholder="Kategoriya nomi"></div>
+                            <div class="form-group"><label class="form-label">Tavsif</label><textarea id="catDesc"
+                                    class="form-control" rows="3" placeholder="Tavsif..."></textarea></div>
+                            <div class="form-group"><label class="form-label">Icon (emoji)</label><input type="text"
+                                    id="catIcon" class="form-control" placeholder="💻"></div>
+                            <button class="btn btn-primary" style="width:100%" onclick="addCategory()">➕
+                                Qo'shish</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Barcha Kategoriyalar</h3>
+                        </div>
+                        <div class="card-body" id="categoriesList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ENROLLMENTS TAB -->
+            <div id="tab-enrollments" class="hidden">
+                <div class="dashboard-header">
+                    <h1>📋 Barcha Yozilishlar</h1>
+                </div>
+                <div class="card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Talaba</th>
+                                    <th>Kurs</th>
+                                    <th>Yozilgan sana</th>
+                                    <th>Progress</th>
+                                    <th>Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="enrollmentsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal-overlay" id="addUserModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>👤 Foydalanuvchi qo'shish</h3><button class="modal-close"
+                    onclick="closeModal('addUserModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group"><label class="form-label">Ism Familya</label><input type="text" id="newUserName"
+                        class="form-control"></div>
+                <div class="form-group"><label class="form-label">Email</label><input type="email" id="newUserEmail"
+                        class="form-control"></div>
+                <div class="form-group"><label class="form-label">Parol</label><input type="password" id="newUserPass"
+                        class="form-control"></div>
+                <div class="form-group"><label class="form-label">Rol</label>
+                    <select id="newUserRole" class="form-control">
+                        <option value="student">Talaba</option>
+                        <option value="teacher">O'qituvchi</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('addUserModal')">Bekor qilish</button>
+                <button class="btn btn-primary" onclick="addUser()">Qo'shish</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        let allUsers = [], allCourses = [], allEnrollments = [], allCategories = [];
+        let userFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = Auth.requireAuth('admin');
+            if (!user || user.role !== 'admin') { window.location.href = 'index.html'; return; }
+            loadAll();
+        });
+
+        function loadAll() {
+            allUsers = DB.get('users') || [];
+            allCourses = DB.get('courses') || [];
+            allEnrollments = DB.get('enrollments') || [];
+            allCategories = DB.get('categories') || [];
+
+            // Stats
+            document.getElementById('statUsers').textContent = allUsers.length;
+            document.getElementById('statCourses').textContent = allCourses.length;
+            document.getElementById('statTeachers').textContent = allUsers.filter(u => u.role === 'teacher').length;
+            document.getElementById('statEnrollments').textContent = allEnrollments.length;
+
+            // Top courses
+            const sorted = [...allCourses].sort((a, b) => getEnrollmentsByCourse(b.id).length - getEnrollmentsByCourse(a.id).length);
+            document.getElementById('topCourses').innerHTML = sorted.slice(0, 5).map(c => `
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--border)">
+          <div style="font-size:1.5rem">${c.thumbnail}</div>
+          <div style="flex:1"><h4 style="font-size:0.875rem">${c.title}</h4></div>
+          <span class="badge badge-primary">${getEnrollmentsByCourse(c.id).length} talaba</span>
+        </div>`).join('');
+
+            // Recent users
+            document.getElementById('recentUsers').innerHTML = allUsers.slice(-5).reverse().map(u => `
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--border)">
+          <div class="teacher-avatar">${u.avatar}</div>
+          <div style="flex:1"><h4 style="font-size:0.875rem">${u.name}</h4>
+          <p style="font-size:0.75rem;color:var(--text-muted)">${u.email}</p></div>
+          <span class="badge ${u.role === 'admin' ? 'badge-danger' : u.role === 'teacher' ? 'badge-warning' : 'badge-primary'}">${roleName(u.role)}</span>
+        </div>`).join('');
+
+            // Courses table
+            document.getElementById('coursesCount').textContent = allCourses.length + ' ta kurs';
+            renderCoursesTable(allCourses);
+
+            // Users table
+            renderUsersTable(allUsers);
+
+            // Categories
+            renderCategories();
+
+            // Enrollments
+            renderEnrollments(allEnrollments);
+        }
+
+        function renderCoursesTable(courses) {
+            document.getElementById('coursesTable').innerHTML = courses.map(c => {
+                const teacher = getUserById(c.teacherId);
+                const cat = getCategoryById(c.categoryId);
+                const enrs = getEnrollmentsByCourse(c.id).length;
+                const lsns = getLessonsByCourse(c.id).length;
+                return `<tr>
+          <td><div style="display:flex;align-items:center;gap:8px"><span style="font-size:1.25rem">${c.thumbnail}</span><div><div style="font-weight:600;font-size:0.875rem">${c.title}</div><div style="font-size:0.75rem;color:var(--text-muted)">${c.level || 'Boshlang\'ich'}</div></div></div></td>
+          <td>${teacher?.name || 'Noma\'lum'}</td>
+          <td>${cat?.name || 'Umumiy'}</td>
+          <td><span class="badge badge-primary">${enrs}</span></td>
+          <td>${lsns}</td>
+          <td>⭐ ${c.rating}</td>
+          <td><div style="display:flex;gap:4px">
+            <a href="course-detail.html?id=${c.id}" class="btn btn-ghost btn-sm">👁</a>
+            <button class="btn btn-sm" style="background:rgba(225,112,85,0.1);color:var(--danger);border:1px solid rgba(225,112,85,0.3)" onclick="adminDeleteCourse(${c.id})">🗑</button>
+          </div></td>
+        </tr>`;
+            }).join('') || '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-muted)">Kurs topilmadi</td></tr>';
+        }
+
+        function renderUsersTable(users) {
+            const filtered = userFilter === 'all' ? users : users.filter(u => u.role === userFilter);
+            document.getElementById('usersTable').innerHTML = filtered.map(u => `<tr>
+        <td><div style="display:flex;align-items:center;gap:8px"><div class="teacher-avatar">${u.avatar}</div><div><div style="font-weight:600;font-size:0.875rem">${u.name}</div></div></div></td>
+        <td style="color:var(--text-secondary)">${u.email}</td>
+        <td><span class="badge ${u.role === 'admin' ? 'badge-danger' : u.role === 'teacher' ? 'badge-warning' : 'badge-primary'}">${roleName(u.role)}</span></td>
+        <td style="color:var(--text-muted)">${u.createdAt || '-'}</td>
+        <td><button class="btn btn-sm" style="background:rgba(225,112,85,0.1);color:var(--danger);border:1px solid rgba(225,112,85,0.3)" onclick="adminDeleteUser(${u.id})">🗑 O'chirish</button></td>
+      </tr>`).join('');
+        }
+
+        function renderCategories() {
+            document.getElementById('categoriesList').innerHTML = allCategories.map(c => `
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--border)">
+          <span style="font-size:1.5rem">${c.icon}</span>
+          <div style="flex:1"><h4 style="font-size:0.875rem">${c.name}</h4>
+          <p style="font-size:0.78rem;color:var(--text-muted)">${c.description}</p></div>
+          <button onclick="deleteCategory(${c.id})" style="background:none;border:none;color:var(--danger);cursor:pointer">🗑</button>
+        </div>`).join('');
+        }
+
+        function renderEnrollments(enrollments) {
+            document.getElementById('enrollmentsTable').innerHTML = enrollments.map(e => {
+                const student = getUserById(e.userId);
+                const course = getCourseById(e.courseId);
+                return `<tr>
+          <td><div style="display:flex;align-items:center;gap:8px"><div class="teacher-avatar">${student?.avatar || '?'}</div>${student?.name || 'Noma\'lum'}</div></td>
+          <td>${course?.title || 'Noma\'lum'}</td>
+          <td>${e.enrolledAt}</td>
+          <td><div class="progress-bar-wrap" style="min-width:80px;display:inline-block"><div class="progress-bar-fill" style="width:${e.progress}%"></div></div> ${e.progress}%</td>
+          <td><button class="btn btn-sm" style="background:rgba(225,112,85,0.1);color:var(--danger);border:1px solid rgba(225,112,85,0.3)" onclick="deleteEnrollment(${e.id})">🗑</button></td>
+        </tr>`;
+            }).join('');
+        }
+
+        function filterTable(type, query) {
+            const q = query.toLowerCase();
+            if (type === 'courses') renderCoursesTable(allCourses.filter(c => c.title.toLowerCase().includes(q)));
+            else if (type === 'users') renderUsersTable(allUsers.filter(u => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)));
+        }
+
+        function filterUsers(role, btn) {
+            userFilter = role;
+            document.querySelectorAll('#tab-users .filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderUsersTable(allUsers);
+        }
+
+        function addCategory() {
+            const name = document.getElementById('catName').value.trim();
+            const desc = document.getElementById('catDesc').value.trim();
+            const icon = document.getElementById('catIcon').value.trim() || '📁';
+            if (!name) { showToast("Kategoriya nomini kiriting", 'error'); return; }
+            const cats = DB.get('categories') || [];
+            cats.push({ id: Math.max(...cats.map(c => c.id), 0) + 1, name, description: desc, icon });
+            DB.set('categories', cats);
+            showToast('Kategoriya qo\'shildi ✅', 'success');
+            document.getElementById('catName').value = '';
+            document.getElementById('catDesc').value = '';
+            document.getElementById('catIcon').value = '';
+            allCategories = cats;
+            renderCategories();
+        }
+
+        function deleteCategory(id) {
+            if (!confirm("Bu kategoriyani o'chirishni tasdiqlaysizmi?")) return;
+            let cats = DB.get('categories') || [];
+            cats = cats.filter(c => c.id !== id);
+            DB.set('categories', cats);
+            allCategories = cats;
+            renderCategories();
+            showToast("Kategoriya o'chirildi", 'info');
+        }
+
+        function adminDeleteCourse(id) {
+            if (!confirm("Bu kursni o'chirishni tasdiqlaysizmi?")) return;
+            let courses = DB.get('courses') || [];
+            courses = courses.filter(c => c.id !== id);
+            DB.set('courses', courses);
+            let lessons = DB.get('lessons') || [];
+            lessons = lessons.filter(l => l.courseId !== id);
+            DB.set('lessons', lessons);
+            let enrollments = DB.get('enrollments') || [];
+            enrollments = enrollments.filter(e => e.courseId !== id);
+            DB.set('enrollments', enrollments);
+            allCourses = courses;
+            allEnrollments = enrollments;
+            renderCoursesTable(courses);
+            showToast("Kurs o'chirildi", 'info');
+        }
+
+        function adminDeleteUser(id) {
+            const user = Auth.getCurrentUser();
+            if (user.id === id) { showToast("O'zingizni o'chira olmaysiz!", 'error'); return; }
+            if (!confirm("Bu foydalanuvchini o'chirishni tasdiqlaysizmi?")) return;
+            let users = DB.get('users') || [];
+            users = users.filter(u => u.id !== id);
+            DB.set('users', users);
+            allUsers = users;
+            renderUsersTable(users);
+            showToast("Foydalanuvchi o'chirildi", 'info');
+        }
+
+        function deleteEnrollment(id) {
+            if (!confirm("Bu yozilishni o'chirishni tasdiqlaysizmi?")) return;
+            let enrollments = DB.get('enrollments') || [];
+            enrollments = enrollments.filter(e => e.id !== id);
+            DB.set('enrollments', enrollments);
+            allEnrollments = enrollments;
+            renderEnrollments(enrollments);
+            showToast("Yozilish o'chirildi", 'info');
+        }
+
+        function addUser() {
+            const name = document.getElementById('newUserName').value.trim();
+            const email = document.getElementById('newUserEmail').value.trim();
+            const pass = document.getElementById('newUserPass').value.trim();
+            const role = document.getElementById('newUserRole').value;
+            if (!name || !email || !pass) { showToast("Barcha maydonlarni to'ldiring", 'error'); return; }
+            const res = Auth.register(name, email, pass, role);
+            if (res.success) { closeModal('addUserModal'); showToast('Foydalanuvchi qo\'shildi ✅', 'success'); allUsers = DB.get('users'); renderUsersTable(allUsers); }
+            else showToast(res.error, 'error');
+        }
+
+        function roleName(role) { return role === 'admin' ? 'Admin' : role === 'teacher' ? "O'qituvchi" : 'Talaba'; }
+
+        function showTab(name, link) {
+            document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + name).classList.remove('hidden');
+            document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+            if (link) link.classList.add('active');
+        }
+    </script>
+</body>
+
+</html>

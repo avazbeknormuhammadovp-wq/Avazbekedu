@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dars - Avazbekedu</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .lesson-page {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 0;
+            min-height: calc(100vh - 70px);
+        }
+
+        .lesson-content {
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .lesson-sidebar {
+            background: var(--bg-card);
+            border-left: 1px solid var(--border);
+            overflow-y: auto;
+            height: calc(100vh - 70px);
+            position: sticky;
+            top: 70px;
+        }
+
+        .lesson-sidebar-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+        }
+
+        .lesson-nav-bar {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        @media(max-width:768px) {
+            .lesson-page {
+                grid-template-columns: 1fr
+            }
+
+            .lesson-sidebar {
+                position: relative;
+                height: auto;
+                top: 0
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="nav-brand">
+            <div class="logo-icon">🎓</div>
+            <span class="logo-text">Avazbekedu</span>
+        </a>
+        <ul class="nav-links">
+            <li><a id="backToCourse" href="courses.html">← Kursga qaytish</a></li>
+        </ul>
+        <div id="navActions" class="nav-actions"></div>
+    </nav>
+
+    <div style="padding-top:70px">
+        <div class="lesson-page">
+            <div class="lesson-content">
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.75rem" id="lessonBreadcrumb"></p>
+                <h1 id="lessonTitle"
+                    style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:1.25rem">
+                    Dars yuklanmoqda...</h1>
+                <div class="video-container" id="videoContainer"></div>
+                <div style="margin-top:1.5rem" class="card">
+                    <div class="card-header">
+                        <h3>📝 Dars tavsifi</h3>
+                    </div>
+                    <div class="card-body">
+                        <p id="lessonDesc" style="color:var(--text-secondary);line-height:1.8"></p>
+                    </div>
+                </div>
+                <div class="lesson-nav-bar">
+                    <button id="prevBtn" class="btn btn-ghost" onclick="navigate(-1)">← Oldingi dars</button>
+                    <button id="markDoneBtn" class="btn btn-outline" onclick="markDone()">✅ Bajarildi deb
+                        belgilash</button>
+                    <button id="nextBtn" class="btn btn-primary" onclick="navigate(1)">Keyingi dars →</button>
+                </div>
+            </div>
+            <div class="lesson-sidebar">
+                <div class="lesson-sidebar-header">
+                    <h3 id="courseTitle" style="font-size:0.95rem"></h3>
+                    <div id="progressInfo" style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem"></div>
+                    <div class="progress-bar-wrap" style="margin-top:0.5rem">
+                        <div id="progressBar" class="progress-bar-fill" style="width:0%"></div>
+                    </div>
+                </div>
+                <ul class="lesson-list" id="sidebarLessonList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        let courseId, lessonId, lessons, enrollment, user;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            user = Auth.getCurrentUser();
+            if (!user) { window.location.href = 'login.html'; return; }
+
+            const params = new URLSearchParams(window.location.search);
+            courseId = parseInt(params.get('courseId'));
+            lessonId = parseInt(params.get('lessonId'));
+
+            if (!courseId || !lessonId) { window.location.href = 'courses.html'; return; }
+            if (!isEnrolled(user.id, courseId)) { showToast("Avval kursga yoziling", 'warning'); window.location.href = `course-detail.html?id=${courseId}`; return; }
+
+            lessons = getLessonsByCourse(courseId);
+            enrollment = (DB.get('enrollments') || []).find(e => e.userId === user.id && e.courseId === courseId);
+
+            const course = getCourseById(courseId);
+            document.getElementById('courseTitle').textContent = course?.title || 'Kurs';
+            document.getElementById('backToCourse').href = `course-detail.html?id=${courseId}`;
+
+            renderLesson();
+            renderSidebar();
+        });
+
+        function renderLesson() {
+            const lesson = lessons.find(l => l.id === lessonId);
+            if (!lesson) return;
+            document.title = lesson.title + ' - MUALLIM SONIY';
+            document.getElementById('lessonTitle').textContent = lesson.title;
+            document.getElementById('lessonDesc').textContent = lesson.description || '';
+            document.getElementById('lessonBreadcrumb').textContent = `Dars ${lessons.indexOf(lesson) + 1} / ${lessons.length}`;
+
+            // Video
+            const vc = document.getElementById('videoContainer');
+            if (lesson.videoUrl && lesson.videoUrl.includes('youtube')) {
+                vc.innerHTML = `<iframe src="${lesson.videoUrl}" allowfullscreen frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>`;
+            } else {
+                vc.innerHTML = `<div class="video-placeholder"><button class="play-btn">▶</button><p>Video Dars ${lesson.title}</p></div>`;
+            }
+
+            // Nav buttons
+            const idx = lessons.findIndex(l => l.id === lessonId);
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            prevBtn.disabled = idx === 0;
+            nextBtn.disabled = idx === lessons.length - 1;
+            if (idx === 0) prevBtn.style.opacity = '0.4';
+            if (idx === lessons.length - 1) nextBtn.style.opacity = '0.4';
+
+            // Mark done button
+            const done = enrollment?.completedLessons?.includes(lessonId);
+            const markBtn = document.getElementById('markDoneBtn');
+            if (done) { markBtn.textContent = '✅ Bajarildi'; markBtn.disabled = true; markBtn.style.opacity = '0.6'; }
+
+            // Progress
+            const pct = enrollment ? Math.round((enrollment.completedLessons.length / lessons.length) * 100) : 0;
+            document.getElementById('progressInfo').textContent = `${pct}% bajarildi`;
+            document.getElementById('progressBar').style.width = pct + '%';
+        }
+
+        function renderSidebar() {
+            const completed = enrollment?.completedLessons || [];
+            document.getElementById('sidebarLessonList').innerHTML = lessons.map((l, i) => {
+                const done = completed.includes(l.id);
+                const active = l.id === lessonId;
+                return `
+          <li class="lesson-item ${active ? 'active' : ''}" onclick="goLesson(${l.id})">
+            <div class="lesson-num ${done ? 'done' : ''}">${done ? '✓' : i + 1}</div>
+            <div class="lesson-item-text">
+              <h4>${l.title}</h4>
+              <p>⏱ ${l.duration || '20 min'}</p>
+            </div>
+            ${done ? '<span style="color:var(--success)">✅</span>' : ''}
+          </li>`;
+            }).join('');
+        }
+
+        function goLesson(id) {
+            lessonId = id;
+            window.history.pushState({}, '', `lesson.html?courseId=${courseId}&lessonId=${id}`);
+            enrollment = (DB.get('enrollments') || []).find(e => e.userId === user.id && e.courseId === courseId);
+            renderLesson();
+            renderSidebar();
+        }
+
+        function navigate(dir) {
+            const idx = lessons.findIndex(l => l.id === lessonId);
+            const newIdx = idx + dir;
+            if (newIdx >= 0 && newIdx < lessons.length) goLesson(lessons[newIdx].id);
+        }
+
+        function markDone() {
+            markLessonComplete(user.id, courseId, lessonId);
+            enrollment = (DB.get('enrollments') || []).find(e => e.userId === user.id && e.courseId === courseId);
+            showToast('Dars bajarildi deb belgilandi! 🎉', 'success');
+            renderLesson();
+            renderSidebar();
+        }
+    </script>
+</body>
+
+</html>

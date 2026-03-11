@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kurslar - Avazbekedu</title>
+    <meta name="description" content="Barcha kurslarni ko'ring va o'zingizga mosini tanlang">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="nav-brand">
+            <div class="logo-icon">🎓</div>
+            <span class="logo-text">Avazbekedu</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Bosh sahifa</a></li>
+            <li><a href="courses.html" style="color:var(--primary)">Kurslar</a></li>
+        </ul>
+        <div id="navActions" class="nav-actions"></div>
+        <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </nav>
+
+    <div class="page-hero">
+        <h1>📚 Barcha Kurslar</h1>
+        <p>Professional o'qituvchilar tomonidan yaratilgan sifatli kurslarni kashf eting</p>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Kurs qidirish..." oninput="filterCourses()">
+            <button onclick="filterCourses()">🔍</button>
+        </div>
+    </div>
+
+    <section class="section">
+        <div class="container">
+            <div class="filter-bar" id="filterBar">
+                <button class="filter-btn active" onclick="setFilter('all', this)">Barchasi</button>
+            </div>
+            <div
+                style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+                <p id="resultCount" style="color:var(--text-secondary);font-size:0.9rem"></p>
+                <select class="form-control" style="width:auto" onchange="sortCourses(this.value)">
+                    <option value="newest">Eng yangi</option>
+                    <option value="popular">Eng mashhur</option>
+                    <option value="rating">Eng yuqori reyting</option>
+                </select>
+            </div>
+            <div class="courses-grid" id="coursesGrid"></div>
+            <div id="noResults" class="hidden" style="text-align:center;padding:4rem;color:var(--text-muted)">
+                <div style="font-size:4rem;margin-bottom:1rem">🔍</div>
+                <h3>Kurs topilmadi</h3>
+                <p>Boshqa kalit so'z bilan qidiring</p>
+            </div>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+    <script>
+        let allCourses = [];
+        let currentFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            allCourses = DB.get('courses') || [];
+
+            // Build filters
+            const cats = DB.get('categories') || [];
+            const filterBar = document.getElementById('filterBar');
+            cats.forEach(c => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn';
+                btn.textContent = c.icon + ' ' + c.name;
+                btn.onclick = () => setFilter(c.id, btn);
+                filterBar.appendChild(btn);
+            });
+
+            // Check URL params
+            const params = new URLSearchParams(window.location.search);
+            const cat = params.get('cat');
+            if (cat) {
+                const btn = [...filterBar.querySelectorAll('.filter-btn')].find(b => b.onclick.toString().includes(`'${cat}'`) || b.onclick.toString().includes(`(${cat},`));
+                if (btn) { setFilter(parseInt(cat), btn); return; }
+            }
+            renderCourses(allCourses);
+        });
+
+        function setFilter(catId, btn) {
+            currentFilter = catId;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            filterCourses();
+        }
+
+        function filterCourses() {
+            const q = (document.getElementById('searchInput').value || '').toLowerCase();
+            let filtered = allCourses;
+            if (currentFilter !== 'all') filtered = filtered.filter(c => c.categoryId === currentFilter);
+            if (q) filtered = filtered.filter(c => c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q));
+            renderCourses(filtered);
+        }
+
+        function sortCourses(val) {
+            if (val === 'popular') allCourses.sort((a, b) => (b.students || 0) - (a.students || 0));
+            else if (val === 'rating') allCourses.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+            else allCourses.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            filterCourses();
+        }
+
+        function renderCourses(courses) {
+            const grid = document.getElementById('coursesGrid');
+            const noRes = document.getElementById('noResults');
+            document.getElementById('resultCount').textContent = `${courses.length} ta kurs topildi`;
+            if (courses.length === 0) { grid.innerHTML = ''; noRes.classList.remove('hidden'); return; }
+            noRes.classList.add('hidden');
+            grid.innerHTML = courses.map(c => renderCourseCard(c)).join('');
+        }
+    </script>
+</body>
+
+</html>

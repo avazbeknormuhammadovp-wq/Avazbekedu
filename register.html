@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ro'yxatdan O'tish - Avazbekedu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="auth-page">
+        <div style="width:100%;max-width:480px">
+            <div style="text-align:center;margin-bottom:2rem">
+                <a href="index.html" class="nav-brand" style="justify-content:center;display:inline-flex">
+                    <div class="logo-icon" style="width:52px;height:52px;font-size:1.5rem">🎓</div>
+                    <span class="logo-text" style="font-size:1.4rem">MAvazbeked</span>
+                </a>
+            </div>
+            <div class="auth-card">
+                <h2>Ro'yxatdan O'tish ✨</h2>
+                <p>Platformaga qo'shiling va o'rganishni boshlang</p>
+
+                <!-- Role selection -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.5rem">
+                    <div class="role-card active" onclick="selectRole('student',this)" id="roleStudent"
+                        style="border:2px solid var(--primary);border-radius:var(--radius-sm);padding:1rem;cursor:pointer;text-align:center;background:rgba(108,92,231,0.08);transition:var(--transition)">
+                        <div style="font-size:2rem;margin-bottom:0.5rem">🎓</div>
+                        <div style="font-weight:700;font-size:0.9rem">Talaba</div>
+                        <div style="color:var(--text-muted);font-size:0.75rem">Kurslardan foydalanish</div>
+                    </div>
+                    <div class="role-card" onclick="selectRole('teacher',this)" id="roleTeacher"
+                        style="border:2px solid var(--border);border-radius:var(--radius-sm);padding:1rem;cursor:pointer;text-align:center;transition:var(--transition)">
+                        <div style="font-size:2rem;margin-bottom:0.5rem">👨‍🏫</div>
+                        <div style="font-weight:700;font-size:0.9rem">O'qituvchi</div>
+                        <div style="color:var(--text-muted);font-size:0.75rem">Kurs yaratish</div>
+                    </div>
+                </div>
+
+                <form onsubmit="handleRegister(event)">
+                    <div class="grid-2" style="gap:1rem">
+                        <div class="form-group">
+                            <label class="form-label">Ism *</label>
+                            <input type="text" id="fname" class="form-control" placeholder="Ismingiz" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Familya *</label>
+                            <input type="text" id="lname" class="form-control" placeholder="Familyangiz" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email manzil *</label>
+                        <input type="email" id="email" class="form-control" placeholder="email@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Parol *</label>
+                        <div style="position:relative">
+                            <input type="password" id="password" class="form-control" placeholder="Kamida 6 ta belgi"
+                                required minlength="6" oninput="checkStrength(this.value)" style="padding-right:44px">
+                            <button type="button" onclick="togglePass('password','eye1')"
+                                style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--text-muted)"
+                                id="eye1">👁</button>
+                        </div>
+                        <div id="strengthBar"
+                            style="margin-top:6px;height:4px;border-radius:2px;background:var(--border);overflow:hidden">
+                            <div id="strengthFill" style="height:100%;width:0;transition:all 0.3s;border-radius:2px">
+                            </div>
+                        </div>
+                        <p id="strengthText" class="form-hint"></p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Parolni takrorlang *</label>
+                        <div style="position:relative">
+                            <input type="password" id="confirm" class="form-control" placeholder="Parolni qaytaring"
+                                required style="padding-right:44px">
+                            <button type="button" onclick="togglePass('confirm','eye2')"
+                                style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--text-muted)"
+                                id="eye2">👁</button>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:1.25rem;display:flex;align-items:flex-start;gap:8px">
+                        <input type="checkbox" id="agree"
+                            style="width:16px;height:16px;accent-color:var(--primary);margin-top:2px" required>
+                        <label for="agree" style="font-size:0.85rem;color:var(--text-secondary);cursor:pointer">
+                            <a href="#" style="color:var(--primary)">Foydalanish shartlari</a> va <a href="#"
+                                style="color:var(--primary)">Maxfiylik siyosati</a>ga roziman
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center"
+                        id="registerBtn">✨ Ro'yxatdan O'tish</button>
+                </form>
+
+                <div class="auth-divider"><span>yoki</span></div>
+                <p style="text-align:center;font-size:0.9rem;color:var(--text-secondary)">
+                    Hisobingiz bormi? <a href="login.html" style="color:var(--primary);font-weight:600">Tizimga
+                        kiring</a>
+                </p>
+            </div>
+            <p style="text-align:center;margin-top:1.5rem;font-size:0.8rem">
+                <a href="index.html" style="color:rgba(255,255,255,0.7);text-decoration:none">← Bosh sahifaga
+                    qaytish</a>
+            </p>
+        </div>
+    </div>
+
+    <div class="toast-container"></div>
+    <script src="app.js"></script>
+    <script>
+        let selectedRole = 'student';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            DB.init();
+            Theme.init();
+            const user = Auth.getCurrentUser();
+            if (user) { window.location.href = 'index.html'; }
+        });
+
+        function selectRole(role, el) {
+            selectedRole = role;
+            document.querySelectorAll('.role-card').forEach(c => {
+                c.style.borderColor = 'var(--border)';
+                c.style.background = 'transparent';
+            });
+            el.style.borderColor = 'var(--primary)';
+            el.style.background = 'rgba(108,92,231,0.08)';
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const fname = document.getElementById('fname').value.trim();
+            const lname = document.getElementById('lname').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirm').value;
+            if (password !== confirm) { showToast("Parollar mos kelmayapti", 'error'); return; }
+            const btn = document.getElementById('registerBtn');
+            btn.textContent = 'Ro\'yxatdan o\'tilmoqda...';
+            btn.disabled = true;
+            setTimeout(() => {
+                const res = Auth.register(`${fname} ${lname}`, email, password, selectedRole);
+                if (res.success) {
+                    showToast(`Xush kelibsiz, ${fname}! 🎉`, 'success');
+                    setTimeout(() => {
+                        if (selectedRole === 'teacher') window.location.href = 'teacher-dashboard.html';
+                        else window.location.href = 'student-dashboard.html';
+                    }, 900);
+                } else {
+                    showToast(res.error, 'error');
+                    btn.textContent = '✨ Ro\'yxatdan O\'tish';
+                    btn.disabled = false;
+                }
+            }, 600);
+        }
+
+        function checkStrength(val) {
+            let score = 0;
+            if (val.length >= 6) score++;
+            if (val.length >= 10) score++;
+            if (/[A-Z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+            const colors = ['#e17055', '#fdcb6e', '#fdcb6e', '#00b894', '#00b894'];
+            const labels = ['Juda zaif', 'Zaif', 'O\'rtacha', 'Kuchli', 'Juda kuchli'];
+            const fill = document.getElementById('strengthFill');
+            const text = document.getElementById('strengthText');
+            if (val.length === 0) { fill.style.width = '0'; text.textContent = ''; return; }
+            fill.style.width = (score * 20) + '%';
+            fill.style.background = colors[score - 1] || '#e17055';
+            text.textContent = labels[score - 1] || 'Juda zaif';
+            text.style.color = colors[score - 1] || '#e17055';
+        }
+
+        function togglePass(inputId, btnId) {
+            const inp = document.getElementById(inputId);
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+            document.getElementById(btnId).textContent = inp.type === 'password' ? '👁' : '🙈';
+        }
+
+        function showToast(message, type = 'info') {
+            let container = document.querySelector('.toast-container');
+            const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span>${icons[type]}</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+    </script>
+</body>
+
+</html>

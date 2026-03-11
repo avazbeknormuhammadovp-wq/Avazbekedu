@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talaba Paneli - Avazbekedu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="nav-brand">
+            <div class="logo-icon">🎓</div>
+            <span class="logo-text">Avazbekedu</span>
+        </a>
+        <div id="navActions" class="nav-actions"></div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="sidebar">
+            <div style="margin-bottom:1.5rem;padding:0 14px">
+                <div id="userCard"
+                    style="display:flex;align-items:center;gap:10px;padding:14px;background:rgba(108,92,231,0.08);border-radius:12px">
+                </div>
+            </div>
+            <div class="sidebar-section-title">Asosiy</div>
+            <ul class="sidebar-nav">
+                <li><a href="#overview" class="active" onclick="showTab('overview',this)">📊 Umumiy ko'rinish</a></li>
+                <li><a href="#courses" onclick="showTab('courses',this)">📚 Mening Kurslarim</a></li>
+                <li><a href="#progress" onclick="showTab('progress',this)">📈 Progress</a></li>
+            </ul>
+            <div class="sidebar-section-title">Qo'llanma</div>
+            <ul class="sidebar-nav">
+                <li><a href="courses.html">🔍 Kurslarni ko'rish</a></li>
+                <li><a href="index.html">🏠 Bosh sahifa</a></li>
+                <li><a href="#" onclick="Auth.logout()">🚪 Chiqish</a></li>
+            </ul>
+        </aside>
+        <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+
+        <main class="dashboard-main">
+            <!-- OVERVIEW TAB -->
+            <div id="tab-overview">
+                <div class="dashboard-header">
+                    <h1 id="welcomeTitle">Salom, Talaba! 👋</h1>
+                    <p style="color:var(--text-secondary)">O'qishingizni davom ettiring va bilim ortiring</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">📚</div>
+                        <div>
+                            <div class="stat-value" id="statEnrolled">0</div>
+                            <div class="stat-label">Yozilgan kurslar</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">✅</div>
+                        <div>
+                            <div class="stat-value" id="statCompleted">0</div>
+                            <div class="stat-label">Tugallangan kurslar</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">📖</div>
+                        <div>
+                            <div class="stat-value" id="statLessons">0</div>
+                            <div class="stat-label">Yakunlangan darslar</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">📊</div>
+                        <div>
+                            <div class="stat-value" id="statAvgProgress">0%</div>
+                            <div class="stat-label">O'rtacha progress</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-2" style="gap:1.5rem">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🔄 Davom ettirish</h3>
+                        </div>
+                        <div class="card-body" id="continueList"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>💡 Tavsiya etilgan kurslar</h3>
+                        </div>
+                        <div class="card-body" id="recommendedList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COURSES TAB -->
+            <div id="tab-courses" class="hidden">
+                <div class="dashboard-header">
+                    <h1>📚 Mening Kurslarim</h1>
+                    <p style="color:var(--text-secondary)">Barcha yozilgan kurslaringiz</p>
+                </div>
+                <div id="myCoursesList"></div>
+                <div style="margin-top:1.5rem">
+                    <a href="courses.html" class="btn btn-outline">+ Yangi kursga yozilish</a>
+                </div>
+            </div>
+
+            <!-- PROGRESS TAB -->
+            <div id="tab-progress" class="hidden">
+                <div class="dashboard-header">
+                    <h1>📈 O'qish Progressi</h1>
+                    <p style="color:var(--text-secondary)">Har bir kurs bo'yichaProgressingiz</p>
+                </div>
+                <div id="progressList"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        let currentUser;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            currentUser = Auth.requireAuth('student');
+            if (!currentUser) return;
+
+            document.getElementById('welcomeTitle').textContent = `Salom, ${currentUser.name.split(' ')[0]}! 👋`;
+            document.getElementById('userCard').innerHTML = `
+        <div class="teacher-avatar" style="width:40px;height:40px;flex-shrink:0">${currentUser.avatar}</div>
+        <div><div style="font-weight:600;font-size:0.875rem">${currentUser.name}</div>
+        <div style="color:var(--primary);font-size:0.75rem">Talaba</div></div>`;
+
+            loadDashboard();
+        });
+
+        function loadDashboard() {
+            const enrollments = getEnrollmentsByUser(currentUser.id);
+            const allCourses = DB.get('courses') || [];
+            const enrolled = enrollments.map(e => ({ ...e, course: getCourseById(e.courseId) })).filter(e => e.course);
+
+            // Stats
+            document.getElementById('statEnrolled').textContent = enrolled.length;
+            const completed = enrolled.filter(e => e.progress === 100);
+            document.getElementById('statCompleted').textContent = completed.length;
+            const totalLessons = enrolled.reduce((sum, e) => sum + (e.completedLessons?.length || 0), 0);
+            document.getElementById('statLessons').textContent = totalLessons;
+            const avgProgress = enrolled.length ? Math.round(enrolled.reduce((sum, e) => sum + (e.progress || 0), 0) / enrolled.length) : 0;
+            document.getElementById('statAvgProgress').textContent = avgProgress + '%';
+
+            // Continue learning
+            const inProgress = enrolled.filter(e => e.progress > 0 && e.progress < 100);
+            const continueEl = document.getElementById('continueList');
+            if (inProgress.length === 0) {
+                continueEl.innerHTML = '<p style="color:var(--text-muted);font-size:0.875rem">Hali hech qanday kurs boshlanmagan</p>';
+            } else {
+                continueEl.innerHTML = inProgress.slice(0, 3).map(e => {
+                    const lessons = getLessonsByCourse(e.courseId);
+                    const nextLesson = lessons.find(l => !e.completedLessons.includes(l.id));
+                    return `
+            <div class="progress-course-card">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:0.75rem">
+                <div style="font-size:1.75rem">${e.course.thumbnail}</div>
+                <div style="flex:1"><h4 style="font-size:0.9rem;font-weight:600">${e.course.title}</h4>
+                <p style="font-size:0.8rem;color:var(--text-muted)">${e.completedLessons?.length || 0} / ${lessons.length} dars</p></div>
+              </div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${e.progress}%"></div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.75rem">
+                <span style="font-size:0.8rem;color:var(--text-muted)">${e.progress}%</span>
+                <a href="lesson.html?courseId=${e.courseId}&lessonId=${nextLesson?.id || lessons[0]?.id}" class="btn btn-primary btn-sm">▶ Davom ettirish</a>
+              </div>
+            </div>`;
+                }).join('');
+            }
+
+            // Recommended
+            const enrolledIds = enrolled.map(e => e.courseId);
+            const notEnrolled = allCourses.filter(c => !enrolledIds.includes(c.id)).slice(0, 3);
+            document.getElementById('recommendedList').innerHTML = notEnrolled.map(c => `
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;transition:background 0.2s" onclick="window.location='course-detail.html?id=${c.id}'" onmouseover="this.style.background='rgba(108,92,231,0.05)'" onmouseout="this.style.background='none'">
+          <div style="font-size:1.5rem">${c.thumbnail}</div>
+          <div><h4 style="font-size:0.875rem;font-weight:600">${c.title}</h4>
+          <p style="font-size:0.8rem;color:var(--text-muted)">⭐ ${c.rating} • ${c.students} talaba</p></div>
+        </div>`).join('') || '<p style="color:var(--text-muted);font-size:0.875rem">Barcha kurslarga yozilgansiz!</p>';
+
+            // My Courses tab
+            document.getElementById('myCoursesList').innerHTML = enrolled.length ? enrolled.map(e => {
+                const lessons = getLessonsByCourse(e.courseId);
+                const nextLesson = lessons.find(l => !e.completedLessons.includes(l.id));
+                return `
+          <div class="card" style="margin-bottom:1rem">
+            <div class="card-body">
+              <div style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap">
+                <div style="font-size:3rem">${e.course.thumbnail}</div>
+                <div style="flex:1">
+                  <h3 style="margin-bottom:0.5rem">${e.course.title}</h3>
+                  <p style="color:var(--text-secondary);font-size:0.875rem;margin-bottom:1rem">${e.course.description.slice(0, 100)}...</p>
+                  <div style="display:flex;gap:1rem;font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem">
+                    <span>📚 ${lessons.length} dars</span>
+                    <span>✅ ${e.completedLessons?.length || 0} bajarildi</span>
+                    <span>📅 ${e.enrolledAt}</span>
+                  </div>
+                  <div class="progress-bar-wrap" style="margin-bottom:0.75rem"><div class="progress-bar-fill" style="width:${e.progress}%"></div></div>
+                  <div style="display:flex;justify-content:space-between;align-items:center">
+                    <span style="font-size:0.85rem;color:var(--primary);font-weight:600">${e.progress}% bajarildi</span>
+                    <a href="lesson.html?courseId=${e.courseId}&lessonId=${nextLesson?.id || lessons[0]?.id}" class="btn btn-primary btn-sm">▶ Davom ettirish</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+            }).join('') : `<div style="text-align:center;padding:3rem;color:var(--text-muted)"><div style="font-size:4rem;margin-bottom:1rem">📚</div><h3>Hali hech qanday kursga yozilmagansiz</h3><a href="courses.html" class="btn btn-primary" style="margin-top:1rem">Kurslarni ko'rish</a></div>`;
+
+            // Progress tab
+            document.getElementById('progressList').innerHTML = enrolled.length ? enrolled.map(e => {
+                const lessons = getLessonsByCourse(e.courseId);
+                return `
+          <div class="card" style="margin-bottom:1rem">
+            <div class="card-body">
+              <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;flex-wrap:wrap">
+                <div style="font-size:2rem">${e.course.thumbnail}</div>
+                <div style="flex:1"><h3 style="font-size:1rem">${e.course.title}</h3>
+                <p style="font-size:0.8rem;color:var(--text-muted)">${e.completedLessons?.length || 0} / ${lessons.length} dars bajarildi</p></div>
+                <span class="badge ${e.progress === 100 ? 'badge-success' : 'badge-primary'}">${e.progress === 100 ? '✅ Tugallandi' : '🔄 Davom etmoqda'}</span>
+              </div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${e.progress}%"></div></div>
+              <p style="font-size:0.85rem;color:var(--primary);font-weight:600;margin-top:0.5rem">${e.progress}%</p>
+              <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.5rem">
+                ${lessons.map(l => `<span style="padding:4px 10px;border-radius:50px;font-size:0.75rem;background:${(e.completedLessons || []).includes(l.id) ? 'rgba(0,184,148,0.15)' : 'rgba(108,92,231,0.08)'};color:${(e.completedLessons || []).includes(l.id) ? 'var(--success)' : 'var(--text-muted)'}">${(e.completedLessons || []).includes(l.id) ? '✅' : '🔒'} ${l.title}</span>`).join('')}
+              </div>
+            </div>
+          </div>`;
+            }).join('') : '<p style="color:var(--text-muted)">Hali progress yo\'q</p>';
+        }
+
+        function showTab(name, link) {
+            document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + name).classList.remove('hidden');
+            document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+            if (link) link.classList.add('active');
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kurs Tafsilotlari - Avazbekedu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="nav-brand">
+            <div class="logo-icon">🎓</div>
+            <span class="logo-text">Avazbekedu</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Bosh sahifa</a></li>
+            <li><a href="courses.html">Kurslar</a></li>
+        </ul>
+        <div id="navActions" class="nav-actions"></div>
+        <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </nav>
+
+    <div id="courseHero" class="course-detail-hero">
+        <div class="course-detail-layout">
+            <div class="course-info">
+                <div class="breadcrumb">
+                    <a href="index.html">Bosh sahifa</a> → <a href="courses.html">Kurslar</a> → <span
+                        id="breadCrumbTitle"></span>
+                </div>
+                <h1 id="courseTitle">Kurs yuklanmoqda...</h1>
+                <p id="courseDesc"></p>
+                <div
+                    style="display:flex;gap:1.5rem;margin-top:1.5rem;flex-wrap:wrap;color:rgba(255,255,255,0.8);font-size:0.9rem">
+                    <span id="courseLevel">📊 Boshlang'ich</span>
+                    <span id="courseDuration">⏱ 0 soat</span>
+                    <span id="courseStudents">👥 0 talaba</span>
+                    <span id="courseRating">⭐ 0</span>
+                    <span id="courseLessonsCount">📚 0 dars</span>
+                </div>
+                <div id="teacherInfo" style="display:flex;align-items:center;gap:12px;margin-top:1.5rem"></div>
+            </div>
+            <div id="enrollCard" class="course-enroll-card"></div>
+        </div>
+    </div>
+
+    <section class="section">
+        <div class="container">
+            <div style="display:grid;grid-template-columns:1fr 360px;gap:2rem" id="detailLayout">
+                <div>
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h3>📋 Kurs haqida</h3>
+                        </div>
+                        <div class="card-body">
+                            <p id="courseDescFull" style="color:var(--text-secondary);line-height:1.8"></p>
+                        </div>
+                    </div>
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h3>📚 Darslar ro'yxati</h3>
+                        </div>
+                        <ul class="lesson-list" id="lessonList"></ul>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>👨‍🏫 O'qituvchi haqida</h3>
+                        </div>
+                        <div class="card-body" id="teacherDetail"></div>
+                    </div>
+                </div>
+                <div id="sideEnrollCard"></div>
+            </div>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const courseId = parseInt(params.get('id'));
+            if (!courseId) { window.location.href = 'courses.html'; return; }
+
+            const course = getCourseById(courseId);
+            if (!course) { window.location.href = 'courses.html'; return; }
+
+            const teacher = getUserById(course.teacherId);
+            const category = getCategoryById(course.categoryId);
+            const lessons = getLessonsByCourse(courseId);
+            const enrollments = getEnrollmentsByCourse(courseId);
+            const user = Auth.getCurrentUser();
+            const enrolled = user && isEnrolled(user.id, courseId);
+
+            document.title = course.title + ' - MUALLIM SONIY';
+            document.getElementById('breadCrumbTitle').textContent = course.title;
+            document.getElementById('courseTitle').textContent = course.title;
+            document.getElementById('courseDesc').textContent = course.description;
+            document.getElementById('courseDescFull').textContent = course.description;
+            document.getElementById('courseLevel').textContent = '📊 ' + (course.level || 'Boshlang\'ich');
+            document.getElementById('courseDuration').textContent = '⏱ ' + (course.duration || '20 soat');
+            document.getElementById('courseStudents').textContent = '👥 ' + enrollments.length + ' talaba';
+            document.getElementById('courseRating').textContent = '⭐ ' + (course.rating || 4.5);
+            document.getElementById('courseLessonsCount').textContent = '📚 ' + lessons.length + ' dars';
+
+            document.getElementById('teacherInfo').innerHTML = `
+        <div class="teacher-avatar" style="width:48px;height:48px;font-size:1.2rem">${teacher?.avatar || 'T'}</div>
+        <div><div style="color:white;font-weight:600">${teacher?.name || "O'qituvchi"}</div>
+        <div style="color:rgba(255,255,255,0.6);font-size:0.85rem">O'qituvchi</div></div>`;
+
+            // Enroll card
+            const canEnroll = !user || (user.role === 'student');
+            const enrollBtnHtml = enrolled
+                ? `<a href="lesson.html?courseId=${courseId}&lessonId=${lessons[0]?.id}" class="btn btn-primary btn-lg" style="width:100%;justify-content:center">▶ Davom ettirish</a>`
+                : `<button class="btn btn-primary btn-lg" style="width:100%;justify-content:center" onclick="doEnroll(${courseId})">✨ Kursga Yozilish</button>`;
+
+            const enrollCardHTML = `
+        <div class="enroll-card-img">${course.thumbnail}</div>
+        <div class="enroll-card-body">
+          <div class="enroll-price">🆓 Bepul</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.25rem;font-size:0.85rem;color:var(--text-secondary)">
+            <div>📚 ${lessons.length} dars</div>
+            <div>⏱ ${course.duration || '20 soat'}</div>
+            <div>📊 ${course.level || 'Boshlang\'ich'}</div>
+            <div>🌐 O'zbekcha</div>
+          </div>
+          ${canEnroll || enrolled ? enrollBtnHtml : '<div class="badge badge-primary">O\'qituvchi sifatida kirdiniz</div>'}
+          <div style="margin-top:1rem;font-size:0.8rem;color:var(--text-muted);text-align:center">30 kunlik kafolat ✅</div>
+        </div>`;
+
+            document.getElementById('enrollCard').innerHTML = enrollCardHTML;
+            document.getElementById('sideEnrollCard').innerHTML = `<div class="course-enroll-card" style="position:sticky;top:90px">${enrollCardHTML}</div>`;
+
+            // Lesson list
+            const enrollment = user ? (DB.get('enrollments') || []).find(e => e.userId === user.id && e.courseId === courseId) : null;
+            document.getElementById('lessonList').innerHTML = lessons.map((l, i) => {
+                const done = enrollment?.completedLessons.includes(l.id);
+                return `
+          <li class="lesson-item" onclick="goToLesson(${courseId}, ${l.id}, ${enrolled})">
+            <div class="lesson-num ${done ? 'done' : ''}">${done ? '✓' : i + 1}</div>
+            <div class="lesson-item-text">
+              <h4>${l.title}</h4>
+              <p>⏱ ${l.duration || '20 min'}</p>
+            </div>
+            ${done ? '<span style="color:var(--success);font-size:0.8rem">✅</span>' : (enrolled ? '▶' : '🔒')}
+          </li>`;
+            }).join('');
+
+            // Teacher detail
+            document.getElementById('teacherDetail').innerHTML = `
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
+          <div class="teacher-avatar" style="width:64px;height:64px;font-size:1.5rem;flex-shrink:0">${teacher?.avatar || 'T'}</div>
+          <div>
+            <h3>${teacher?.name || "O'qituvchi"}</h3>
+            <p style="color:var(--text-muted);font-size:0.85rem">Platforma O'qituvchisi</p>
+          </div>
+        </div>
+        <p style="color:var(--text-secondary);line-height:1.7">O'z sohasida tajribali mutaxassis. Bir nechta muvaffaqiyatli kurslar muallifi.</p>`;
+        });
+
+        function goToLesson(courseId, lessonId, enrolled) {
+            const user = Auth.getCurrentUser();
+            if (!user) { showToast("Darsga kirish uchun tizimga kiring", 'warning'); window.location.href = 'login.html'; return; }
+            if (!enrolled) { showToast("Avval kursga yoziling", 'info'); return; }
+            window.location.href = `lesson.html?courseId=${courseId}&lessonId=${lessonId}`;
+        }
+
+        function doEnroll(courseId) {
+            const user = Auth.getCurrentUser();
+            if (!user) { showToast("Yozilish uchun tizimga kiring", 'warning'); window.location.href = 'login.html'; return; }
+            const ok = enrollUser(user.id, courseId);
+            if (ok) { showToast("Kursga muvaffaqiyatli yozildingiz! 🎉", 'success'); setTimeout(() => location.reload(), 1200); }
+            else showToast("Siz allaqachon bu kursga yozilgansiz", 'info');
+        }
+    </script>
+</body>
+
+</html>

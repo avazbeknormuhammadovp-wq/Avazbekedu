@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kirish - Avazbekedu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="auth-page">
+        <div style="width:100%;max-width:440px">
+            <div style="text-align:center;margin-bottom:2rem">
+                <a href="index.html" class="nav-brand"
+                    style="justify-content:center;margin-bottom:1rem;display:inline-flex">
+                    <div class="logo-icon" style="width:52px;height:52px;font-size:1.5rem">🎓</div>
+                    <span class="logo-text" style="font-size:1.4rem">Avazbekedu</span>
+                </a>
+            </div>
+            <div class="auth-card">
+                <h2>Tizimga Kirish 👋</h2>
+                <p>Hisobingizga kiring va o'qishni davom ettiring</p>
+
+                <!-- Demo accounts -->
+                <div
+                    style="background:rgba(108,92,231,0.07);border:1px solid rgba(108,92,231,0.2);border-radius:var(--radius-sm);padding:1rem;margin-bottom:1.5rem">
+                    <p style="font-size:0.8rem;font-weight:700;color:var(--primary);margin-bottom:0.5rem">🔑 Demo
+                        Hisoblar:</p>
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem">
+                        <button class="btn btn-sm"
+                            style="background:rgba(108,92,231,0.1);color:var(--primary);border:1px solid rgba(108,92,231,0.3);font-size:0.75rem;flex-direction:column;gap:2px"
+                            onclick="fillDemo('admin@muallim.uz','123456')">🛡 Admin</button>
+                        <button class="btn btn-sm"
+                            style="background:rgba(0,184,148,0.1);color:var(--success);border:1px solid rgba(0,184,148,0.3);font-size:0.75rem;flex-direction:column;gap:2px"
+                            onclick="fillDemo('teacher@muallim.uz','123456')">👨‍🏫 O'qituvchi</button>
+                        <button class="btn btn-sm"
+                            style="background:rgba(253,121,168,0.1);color:var(--accent);border:1px solid rgba(253,121,168,0.3);font-size:0.75rem;flex-direction:column;gap:2px"
+                            onclick="fillDemo('student@muallim.uz','123456')">🎓 Talaba</button>
+                    </div>
+                </div>
+
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Email manzil</label>
+                        <input type="email" id="email" class="form-control" placeholder="email@muallim.uz" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="display:flex;justify-content:space-between">
+                            <span>Parol</span>
+                            <a href="#" style="color:var(--primary);font-size:0.8rem">Unutdingizmi?</a>
+                        </label>
+                        <div style="position:relative">
+                            <input type="password" id="password" class="form-control" placeholder="Parolingiz" required
+                                style="padding-right:44px">
+                            <button type="button" onclick="togglePass()"
+                                style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--text-muted)"
+                                id="eyeBtn">👁</button>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:1.25rem;display:flex;align-items:center;gap:8px">
+                        <input type="checkbox" id="remember" style="width:16px;height:16px;accent-color:var(--primary)">
+                        <label for="remember" style="font-size:0.875rem;color:var(--text-secondary);cursor:pointer">Meni
+                            eslab qol</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center"
+                        id="loginBtn">Kirish →</button>
+                </form>
+
+                <div class="auth-divider"><span>yoki</span></div>
+                <p style="text-align:center;font-size:0.9rem;color:var(--text-secondary)">
+                    Hisobingiz yo'qmi? <a href="register.html" style="color:var(--primary);font-weight:600">Ro'yxatdan
+                        o'ting</a>
+                </p>
+            </div>
+            <p style="text-align:center;margin-top:1.5rem;font-size:0.8rem;color:rgba(255,255,255,0.5)">
+                <a href="index.html" style="color:rgba(255,255,255,0.7);text-decoration:none">← Bosh sahifaga
+                    qaytish</a>
+            </p>
+        </div>
+    </div>
+
+    <div class="toast-container"></div>
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            DB.init();
+            Theme.init();
+            const user = Auth.getCurrentUser();
+            if (user) redirectByRole(user.role);
+        });
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('loginBtn');
+            btn.textContent = 'Tekshirilmoqda...';
+            btn.disabled = true;
+            setTimeout(() => {
+                const res = Auth.login(email, password);
+                if (res.success) {
+                    showToast(`Xush kelibsiz, ${res.user.name.split(' ')[0]}! 🎉`, 'success');
+                    setTimeout(() => redirectByRole(res.user.role), 800);
+                } else {
+                    showToast(res.error, 'error');
+                    btn.textContent = 'Kirish →';
+                    btn.disabled = false;
+                }
+            }, 600);
+        }
+
+        function redirectByRole(role) {
+            if (role === 'admin') window.location.href = 'admin-dashboard.html';
+            else if (role === 'teacher') window.location.href = 'teacher-dashboard.html';
+            else window.location.href = 'student-dashboard.html';
+        }
+
+        function fillDemo(email, password) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = password;
+        }
+
+        function togglePass() {
+            const inp = document.getElementById('password');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+            document.getElementById('eyeBtn').textContent = inp.type === 'password' ? '👁' : '🙈';
+        }
+    </script>
+</body>
+
+</html>
